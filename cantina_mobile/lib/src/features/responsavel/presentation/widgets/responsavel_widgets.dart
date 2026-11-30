@@ -56,17 +56,17 @@ class _RecargaSheetState extends State<_RecargaSheet> {
   double _valor = 20;
   bool _enviando = false;
 
-  Future<void> _enviar() async {
-    setState(() => _enviando = true);
-    await abrirWhatsApp(
-      context,
-      'Olá! Quero recarregar ${formatReais(_valor)} no saldo de '
-      '${widget.filho.nome} na Cantina Fácil.',
+  void _enviar() {
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          'Procure o balcão da cantina para recarregar ${widget.filho.nome}. '
+          'O operador lança o valor na carteira após o pagamento.',
+        ),
+      ),
     );
-    if (mounted) {
-      setState(() => _enviando = false);
-      Navigator.pop(context);
-    }
   }
 
   @override
@@ -114,7 +114,7 @@ class _RecargaSheetState extends State<_RecargaSheet> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'A cantina confirma o pagamento e libera o valor no saldo.',
+            'A recarga é lançada pelo operador no balcão, após o pagamento.',
             style: TextStyle(fontSize: 13, color: CantinaColors.cinza),
           ),
           const SizedBox(height: 20),
@@ -123,9 +123,9 @@ class _RecargaSheetState extends State<_RecargaSheet> {
             height: 52,
             child: FilledButton.icon(
               style: estiloBotaoVinho(),
-              onPressed: _enviando ? null : _enviar,
+              onPressed: _enviar,
               icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: const Text('Enviar pedido pelo WhatsApp'),
+              label: const Text('Entendi'),
             ),
           ),
         ],

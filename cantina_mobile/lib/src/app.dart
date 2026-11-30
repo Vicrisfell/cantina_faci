@@ -14,12 +14,11 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final brightness = View.of(context).platformDispatcher.platformBrightness;
     final theme = MaterialTheme(createTextTheme(context, 'Lato', 'Dosis'));
     log('Supabase: ${Supabase.instance}');
     return MaterialApp.router(
       title: 'Cantina Fácil',
-      theme: brightness == Brightness.light ? theme.light() : theme.dark(),
+      theme: theme.light(), // identidade visual sempre clara
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: authLocalizationsDelegates,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/cantina_colors.dart';
+import '../../../core/widgets/cantina_app_bar.dart';
 import '../../../core/widgets/cantina_logo.dart';
 import 'historico_vendas_page.dart';
 import 'operador_drawer.dart';
@@ -18,10 +19,7 @@ class OperadorShell extends ConsumerWidget {
     final tab = ref.watch(operadorTabProvider);
     return Scaffold(
       backgroundColor: CantinaColors.creme,
-      appBar: AppBar(
-        backgroundColor: CantinaColors.creme,
-        elevation: 0,
-        scrolledUnderElevation: 0,
+      appBar: CantinaAppBar(
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [

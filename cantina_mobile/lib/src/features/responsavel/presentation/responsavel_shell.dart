@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/cantina_colors.dart';
+import '../../../core/widgets/cantina_app_bar.dart';
 import 'dados_page.dart';
 import 'historico_page.dart';
 import 'home_page.dart';
@@ -15,6 +16,7 @@ class ResponsavelShell extends ConsumerWidget {
     final index = ref.watch(shellIndexProvider);
     return Scaffold(
       backgroundColor: CantinaColors.creme,
+      appBar: const CantinaAppBar(showToolbar: false),
       body: SafeArea(
         bottom: false,
         child: IndexedStack(

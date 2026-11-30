@@ -1,5 +1,7 @@
 import "package:flutter/material.dart";
 
+import "cantina_colors.dart";
+
 class MaterialTheme {
   final TextTheme textTheme;
 
@@ -341,10 +343,10 @@ class MaterialTheme {
      brightness: colorScheme.brightness,
      colorScheme: colorScheme,
      textTheme: textTheme.apply(
-       bodyColor: colorScheme.onSurface,
-       displayColor: colorScheme.onSurface,
+       bodyColor: CantinaColors.textoPrincipal,
+       displayColor: CantinaColors.textoPrincipal,
      ),
-     scaffoldBackgroundColor: colorScheme.background,
+     scaffoldBackgroundColor: CantinaColors.creme,
      canvasColor: colorScheme.surface,
   );
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/cantina_colors.dart';
+import '../../../core/widgets/cantina_app_bar.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/operador_repository.dart';
 import '../domain/operador_models.dart';
@@ -18,15 +19,11 @@ class _ScaffoldOp extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: CantinaColors.creme,
-      appBar: AppBar(
-        backgroundColor: CantinaColors.creme,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        foregroundColor: CantinaColors.vinho,
+      appBar: CantinaAppBar(
         title: Text(
           titulo,
           style: const TextStyle(
-            color: CantinaColors.vinho,
+            color: CantinaColors.ink,
             fontWeight: FontWeight.w800,
           ),
         ),

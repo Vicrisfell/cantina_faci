@@ -361,7 +361,7 @@ class _CardSaldo extends StatelessWidget {
               style: estiloBotaoVinho(),
               onPressed: () => mostrarRecarga(context, filho),
               icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: const Text('Recarregar via WhatsApp'),
+              label: const Text('Recarregar no balcão'),
             ),
           ),
         ],

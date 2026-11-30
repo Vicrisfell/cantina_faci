@@ -1,40 +1,35 @@
 import 'package:flutter/material.dart';
 
-class CantinaColors {
-  static const Color primary = Color(0xFF6B1D2F);
-  static const Color primaryDark = Color(0xFF4A111F);
-  static const Color vinho = Color(0xFF6B1D2F);
-  static const Color vinhoEscuro = Color(0xFF4A111F);
-  static const Color wine = Color(0xFF6B1D2F);
-  static const Color wineDark = Color(0xFF4A111F);
+abstract final class CantinaColors {
+  // Fundos (claros)
+  static const creme = Color(0xFFF7F2E7); // fundo das telas (scaffold)
+  static const fundo = creme;
+  static const branco = Color(0xFFFFFFFF);
+  static const cardCreme = Color(0xFFFDFBF7); // cards, inputs e modais
+  static const campoLogin = cardCreme;
+  static const campoCreme = cardCreme;
+  static const bordaSutil = Color(0xFFE6DEC8);
 
-  static const Color background = Color(0xFFFAF3E6);
-  static const Color creme = Color(0xFFFAF3E6);
-  static const Color cream = Color(0xFFFAF3E6);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFF2E6D0);
+  // Textos (alto contraste sobre o creme)
+  static const textoPrincipal = Color(0xFF2C1E18);
+  static const textoSecundario = Color(0xFF4A3525);
+  static const ink = textoPrincipal;
+  static const cinza = textoSecundario;
 
-  static const Color textPrimary = Color(0xFF1A110D);
-  static const Color ink = Color(0xFF1A110D);
-  static const Color marrom = Color(0xFF1A110D);
+  // Marca
+  static const vinho = Color(0xFF66141A);
+  static const vermelhoToldo = Color(0xFFA11C22);
+  static const bege = Color(0xFFEFE2C6); // seleção suave
+  static const trilho = Color(0xFFE6DCCB);
+  static const salmao = Color(0xFFF6D5CF);
+  static const verdeFundo = Color(0xFFDFF3E4);
+  static const verdeTexto = Color(0xFF1E6B3A);
 
-  static const Color textSecondary = Color(0xFF2C1E18);
-  static const Color inkMuted = Color(0xFF2C1E18);
-  static const Color cinza = Color(0xFF2C1E18);
-
-  static const Color border = Color(0xFFD6C5AC);
-  static const Color success = Color(0xFF1B6E38);
-  static const Color verde = Color(0xFF1B6E38);
-  static const Color error = Color(0xFFB3261E);
-  static const Color vermelho = Color(0xFFB3261E);
-
-  static const Color bege = Color(0xFF2C1E18);
-  static const Color branco = Color(0xFF2C1E18);
-  static const Color campoCreme = Color(0xFF2C1E18);
-  static const Color campoLogin = Color(0xFF2C1E18);
-  static const Color salmao = Color(0xFF2C1E18);
-  static const Color trilho = Color(0xFF2C1E18);
-  static const Color verdeFundo = Color(0xFF2C1E18);
-  static const Color verdeTexto = Color(0xFF2C1E18);
-  static const Color vermelhoToldo = Color(0xFF2C1E18);
+  // Toldo listrado
+  static const toldoTerracota = Color(0xFF8F1D0E);
+  static const toldoAmarelo = Color(0xFFF0A517);
+  static const toldoMarrom = Color(0xFF590E07);
+  static const sombraTerracota = Color(0xFF5A1006);
+  static const sombraAmarelo = Color(0xFFC9850B);
+  static const sombraMarrom = Color(0xFF380703);
 }

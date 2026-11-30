@@ -3,7 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/cpf_utils.dart';
-import '../../../core/widgets/cantina_logo.dart';
+import '../../../core/widgets/cantina_app_bar.dart';
+import '../../galeria/presentation/galeria_page.dart';
+
+/// Seção de apresentação. Desligue em produção com --dart-define=MOSTRAR_DEMO=false
+const bool kMostrarDemo = bool.fromEnvironment('MOSTRAR_DEMO', defaultValue: true);
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -86,8 +90,8 @@ class _LoginPageState extends State<LoginPage> {
         );
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF8A8F96)),
-      prefixIcon: Icon(icone, color: const Color(0xFF6E747B)),
+      hintStyle: const TextStyle(color: CantinaColors.cinza),
+      prefixIcon: Icon(icone, color: CantinaColors.cinza),
       suffixIcon: sufixo,
       filled: true,
       fillColor: CantinaColors.campoLogin,
@@ -103,6 +107,7 @@ class _LoginPageState extends State<LoginPage> {
     const rotulo = TextStyle(fontWeight: FontWeight.w700, fontSize: 15);
     return Scaffold(
       backgroundColor: CantinaColors.creme,
+      appBar: const CantinaAppBar(showToolbar: false),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -114,16 +119,10 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Center(child: CantinaLogo(tamanho: 150)),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Cantina Fácil',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 40,
-                        fontWeight: FontWeight.w900,
-                        color: CantinaColors.vinho,
-                        height: 1.05,
+                    Center(
+                      child: Image.asset(
+                        'assets/images/logo_cantina_facil.png',
+                        height: 190,
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -242,6 +241,11 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ],
                     ),
+                    if (kMostrarDemo)
+                      _SecaoDemo(
+                        onResponsavel: () => _loginController.text = '12345678901',
+                        onOperador: () => _loginController.text = 'admin@teste.com',
+                      ),
                   ],
                 ),
               ),
@@ -249,6 +253,53 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SecaoDemo extends StatelessWidget {
+  const _SecaoDemo({required this.onResponsavel, required this.onOperador});
+
+  final VoidCallback onResponsavel;
+  final VoidCallback onOperador;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const Divider(height: 36),
+        const Text(
+          'Ambiente de Demonstração / Apresentação',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: CantinaColors.cinza,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton(
+              onPressed: onResponsavel,
+              child: const Text('Responsável teste'),
+            ),
+            OutlinedButton(
+              onPressed: onOperador,
+              child: const Text('Operador PDV'),
+            ),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const GaleriaPage()),
+              ),
+              child: const Text('Galeria de telas'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
