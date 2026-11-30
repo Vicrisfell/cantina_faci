@@ -1,0 +1,6 @@
+{
+  "dart.flutterSdkPath": "/home/codespace/flutter",
+  "terminal.integrated.env.linux": {
+    "PATH": "/home/codespace/flutter/bin:${env:PATH}"
+  }
+}
