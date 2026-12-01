@@ -360,8 +360,8 @@ class _CardSaldo extends StatelessWidget {
             child: FilledButton.icon(
               style: estiloBotaoVinho(),
               onPressed: () => mostrarRecarga(context, filho),
-              icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: const Text('Recarregar no balcão'),
+              icon: const Icon(Icons.add_card, size: 18),
+              label: const Text('Adicionar Crédito'),
             ),
           ),
         ],

@@ -275,6 +275,22 @@ String mensagemErroOperador(Object erro) {
   return 'Sem conexão ou erro inesperado. Tente novamente.';
 }
 
+/// Mensagem exata devolvida pelo Supabase, para diagnóstico ao vivo.
+String detalheErroOperador(Object erro) {
+  if (erro is PostgrestException) {
+    final partes = <String>[erro.message];
+    if (erro.code != null) partes.add('código ${erro.code}');
+    if (erro.details != null && '${erro.details}'.isNotEmpty) {
+      partes.add('detalhes: ${erro.details}');
+    }
+    if (erro.hint != null && '${erro.hint}'.isNotEmpty) {
+      partes.add('dica: ${erro.hint}');
+    }
+    return partes.join(' | ');
+  }
+  return erro.toString();
+}
+
 void mostrarSnack(BuildContext context, String mensagem) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

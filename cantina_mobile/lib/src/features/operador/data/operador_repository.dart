@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -247,22 +248,34 @@ class OperadorRepository {
     required String idAluno,
     required List<ItemCarrinho> itens,
   }) async {
-    final resultado = await _db.rpc(
-      'registrar_venda',
-      params: {
-        'p_id_unid': unidadeId,
-        'p_id_aluno': idAluno,
-        'p_metodo_pagamento': 'carteira',
-        'p_itens': [
-          for (final i in itens)
-            {
-              'id_produto': i.produto.id,
-              'quantidade': i.quantidade.toDouble(),
-              'preco_unitario': i.produto.preco,
-            },
-        ],
-      },
-    );
+    if (unidadeId.isEmpty) throw StateError('Nenhuma unidade ativa selecionada.');
+    if (idAluno.isEmpty) throw StateError('Selecione um aluno antes de finalizar.');
+    if (itens.isEmpty) throw StateError('A venda não tem itens.');
+    for (final i in itens) {
+      if (i.quantidade <= 0) {
+        throw StateError('Quantidade inválida para ${i.produto.nome}.');
+      }
+    }
+
+    final params = {
+      'p_id_unid': unidadeId,
+      'p_id_aluno': idAluno,
+      'p_metodo_pagamento': 'carteira',
+      'p_itens': [
+        for (final i in itens)
+          {
+            'id_produto': i.produto.id,
+            'quantidade': i.quantidade.toDouble(),
+            'preco_unitario': i.produto.preco,
+          },
+      ],
+    };
+    debugPrint('registrar_venda params: $params');
+
+    final resultado = await _db.rpc('registrar_venda', params: params);
+    if (resultado == null) {
+      throw StateError('registrar_venda não retornou o id da venda.');
+    }
     return resultado.toString();
   }
 

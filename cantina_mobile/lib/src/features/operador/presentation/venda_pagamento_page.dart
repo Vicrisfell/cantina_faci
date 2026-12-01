@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/formatters.dart';
@@ -105,6 +105,14 @@ class VendaPagamentoPage extends ConsumerWidget {
             ),
           ),
         ],
+        if (unidadeId == null)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Nenhuma unidade ativa. Escolha a unidade no menu (≡).',
+              style: TextStyle(color: _vermelhoErro, fontWeight: FontWeight.w600),
+            ),
+          ),
         const SizedBox(height: 20),
         BotaoPrimario(
           label: venda.enviando
@@ -125,7 +133,20 @@ class VendaPagamentoPage extends ConsumerWidget {
     String unidadeId,
   ) async {
     final aluno = venda.aluno;
-    if (aluno == null) return;
+    if (aluno == null) {
+      mostrarSnack(context, 'Selecione um aluno na etapa 1.');
+      return;
+    }
+    for (final item in venda.lista) {
+      if (item.quantidade > item.produto.estoque) {
+        mostrarSnack(
+          context,
+          'Estoque insuficiente de ${item.produto.nome}: disponível '
+          '${formatQuantidadeCurta(item.produto.estoque)}.',
+        );
+        return;
+      }
+    }
     final notifier = ref.read(vendaProvider.notifier);
     notifier.setEnviando(true);
     try {
@@ -157,12 +178,15 @@ class VendaPagamentoPage extends ConsumerWidget {
           ],
         ),
       );
-    } on PostgrestException catch (erro) {
+    } catch (erro, pilha) {
+      debugPrint('Falha ao registrar venda: $erro\n$pilha');
       notifier.setEnviando(false);
-      if (context.mounted) mostrarSnack(context, mensagemErroOperador(erro));
-    } catch (erro) {
-      notifier.setEnviando(false);
-      if (context.mounted) mostrarSnack(context, mensagemErroOperador(erro));
+      if (context.mounted) {
+        mostrarSnack(
+          context,
+          'Venda não concluída. ${detalheErroOperador(erro)}',
+        );
+      }
     }
   }
 }

@@ -12,6 +12,10 @@ final responsavelDataProvider = FutureProvider<ResponsavelData>((ref) async {
   return ResponsavelRepository(Supabase.instance.client).carregar(userId);
 });
 
+final responsavelRepositoryProvider = Provider<ResponsavelRepository>(
+  (ref) => ResponsavelRepository(Supabase.instance.client),
+);
+
 class ResponsavelRepository {
   ResponsavelRepository(this._db);
 
@@ -201,6 +205,18 @@ class ResponsavelRepository {
       movimentos: movimentos,
       vinculoDesde: desde,
     );
+  }
+
+  /// Credita o valor na carteira do aluno via RPC (valida responsável e limite no banco).
+  Future<double> adicionarCredito({
+    required String idAluno,
+    required double valor,
+  }) async {
+    final resultado = await _db.rpc(
+      'recarga_demonstracao',
+      params: {'p_id_aluno': idAluno, 'p_valor': valor},
+    );
+    return _numero(resultado);
   }
 
   static String? _texto(dynamic valor) {

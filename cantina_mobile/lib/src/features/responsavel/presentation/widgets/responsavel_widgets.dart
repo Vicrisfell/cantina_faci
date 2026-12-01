@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/config/app_flags.dart';
 import '../../../../core/theme/cantina_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/cantina_logo.dart';
@@ -31,10 +32,18 @@ Future<void> abrirWhatsApp(BuildContext context, String mensagem) async {
 }
 
 Future<void> mostrarRecarga(BuildContext context, Filho filho) {
+  if (!kMostrarDemo) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Procure o balcão da cantina para recarregar ${filho.nome}.'),
+      ),
+    );
+    return Future.value();
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: CantinaColors.branco,
+    backgroundColor: CantinaColors.cardCreme,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -42,35 +51,79 @@ Future<void> mostrarRecarga(BuildContext context, Filho filho) {
   );
 }
 
-class _RecargaSheet extends StatefulWidget {
+class _RecargaSheet extends ConsumerStatefulWidget {
   const _RecargaSheet({required this.filho});
 
   final Filho filho;
 
   @override
-  State<_RecargaSheet> createState() => _RecargaSheetState();
+  ConsumerState<_RecargaSheet> createState() => _RecargaSheetState();
 }
 
-class _RecargaSheetState extends State<_RecargaSheet> {
-  static const _valores = [10.0, 20.0, 30.0, 50.0];
-  double _valor = 20;
+class _RecargaSheetState extends ConsumerState<_RecargaSheet> {
+  static const _valoresRapidos = [10.0, 20.0, 50.0];
+  static const _limite = 50.0;
+
+  double? _rapido = 10;
+  final _outroValor = TextEditingController();
   bool _enviando = false;
 
-  void _enviar() {
+  @override
+  void dispose() {
+    _outroValor.dispose();
+    super.dispose();
+  }
+
+  double? get _valor {
+    if (_rapido != null) return _rapido;
+    return double.tryParse(_outroValor.text.trim().replaceAll(',', '.'));
+  }
+
+  bool get _valido {
+    final v = _valor;
+    return v != null && v > 0 && v <= _limite;
+  }
+
+  Future<void> _confirmar() async {
+    final valor = _valor;
+    if (valor == null || !_valido) return;
+    setState(() => _enviando = true);
     final messenger = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          'Procure o balcão da cantina para recarregar ${widget.filho.nome}. '
-          'O operador lança o valor na carteira após o pagamento.',
+    final navigator = Navigator.of(context);
+    try {
+      final novoSaldo = await ref
+          .read(responsavelRepositoryProvider)
+          .adicionarCredito(idAluno: widget.filho.id, valor: valor);
+      ref.invalidate(responsavelDataProvider);
+      navigator.pop();
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: CantinaColors.verdeTexto,
+          content: Text(
+            'Recarga de ${formatReais(valor)} confirmada. '
+            'Novo saldo: ${formatReais(novoSaldo)}',
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+          ),
         ),
-      ),
-    );
+      );
+    } catch (erro) {
+      if (mounted) setState(() => _enviando = false);
+      final mensagem = erro is PostgrestException ? erro.message : erro.toString();
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFB3261E),
+          content: Text('Recarga não concluída: $mensagem'),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final bordaCampo = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: CantinaColors.bordaSutil),
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
@@ -82,50 +135,77 @@ class _RecargaSheetState extends State<_RecargaSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Recarregar saldo',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: CantinaColors.ink,
-                ),
+          const Text(
+            'Adicionar Crédito',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: CantinaColors.textoPrincipal,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
-            'Saldo de ${widget.filho.nome}: ${formatReais(widget.filho.saldo)}',
-            style: const TextStyle(color: CantinaColors.cinza),
+            'Saldo atual de ${widget.filho.nome}: ${formatReais(widget.filho.saldo)}',
+            style: const TextStyle(color: CantinaColors.textoSecundario),
           ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final v in _valores)
+              for (final v in _valoresRapidos)
                 ChoiceChip(
                   label: Text(formatReais(v)),
-                  selected: _valor == v,
+                  selected: _rapido == v,
+                  backgroundColor: CantinaColors.branco,
                   selectedColor: CantinaColors.vinho,
                   labelStyle: TextStyle(
-                    color: _valor == v ? Colors.white : CantinaColors.vinho,
-                    fontWeight: FontWeight.w600,
+                    color: _rapido == v ? Colors.white : CantinaColors.textoPrincipal,
+                    fontWeight: FontWeight.w700,
                   ),
-                  onSelected: (_) => setState(() => _valor = v),
+                  onSelected: (_) => setState(() {
+                    _rapido = v;
+                    _outroValor.clear();
+                  }),
                 ),
             ],
           ),
           const SizedBox(height: 16),
-          const Text(
-            'A recarga é lançada pelo operador no balcão, após o pagamento.',
-            style: TextStyle(fontSize: 13, color: CantinaColors.cinza),
+          TextField(
+            controller: _outroValor,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: const TextStyle(color: CantinaColors.textoPrincipal),
+            decoration: InputDecoration(
+              labelText: 'Outro valor (até R\$ 50,00)',
+              labelStyle: const TextStyle(color: CantinaColors.textoSecundario),
+              hintText: '0,00',
+              hintStyle: const TextStyle(color: CantinaColors.textoSecundario),
+              filled: true,
+              fillColor: CantinaColors.cardCreme,
+              border: bordaCampo,
+              enabledBorder: bordaCampo,
+              focusedBorder: bordaCampo.copyWith(
+                borderSide: const BorderSide(color: CantinaColors.vinho, width: 1.5),
+              ),
+            ),
+            onChanged: (_) => setState(() => _rapido = null),
           ),
+          if (_outroValor.text.isNotEmpty && !_valido)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'Informe um valor entre R\$ 0,01 e R\$ 50,00.',
+                style: TextStyle(color: CantinaColors.vinho, fontWeight: FontWeight.w700),
+              ),
+            ),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
             height: 52,
-            child: FilledButton.icon(
+            child: FilledButton(
               style: estiloBotaoVinho(),
-              onPressed: _enviar,
-              icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: const Text('Entendi'),
+              onPressed: (_enviando || !_valido) ? null : _confirmar,
+              child: Text(_enviando ? 'Confirmando...' : 'Confirmar recarga'),
             ),
           ),
         ],

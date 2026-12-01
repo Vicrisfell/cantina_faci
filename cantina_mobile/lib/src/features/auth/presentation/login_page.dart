@@ -4,10 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/cpf_utils.dart';
 import '../../../core/widgets/cantina_app_bar.dart';
+import '../../../core/config/app_flags.dart';
 import '../../galeria/presentation/galeria_page.dart';
 
-/// Seção de apresentação. Desligue em produção com --dart-define=MOSTRAR_DEMO=false
-const bool kMostrarDemo = bool.fromEnvironment('MOSTRAR_DEMO', defaultValue: true);
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
