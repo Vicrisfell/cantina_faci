@@ -1,135 +1,101 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../features/auth/data/supabase_auth_repository.dart';
-import '../../features/auth/presentation/login_page.dart';
-import '../../features/operador/data/operador_repository.dart';
-import '../../features/operador/domain/operador_models.dart';
-import '../../features/operador/presentation/operador_shell.dart';
-import '../../features/responsavel/presentation/responsavel_shell.dart';
+import '../theme/app_tokens.dart';
 
-part 'app_router.g.dart';
-
-@Riverpod(keepAlive: true)
-GoRouter appRouter(Ref ref) {
-  final refresh = ValueNotifier(0);
-  ref.listen(authUserIdProvider, (previous, next) => refresh.value++);
-  ref.listen(perfilAcessoProvider, (previous, next) => refresh.value++);
-
-  final router = GoRouter(
-    initialLocation: '/',
-    refreshListenable: refresh,
-    redirect: (context, state) {
-      final path = state.uri.path;
-      const transitorias = ['/', '/login', '/carregando', '/erro-sessao'];
-
-      final session = ref.read(authUserIdProvider);
-      if (session.isLoading) {
-        return path == '/carregando' ? null : '/carregando';
-      }
-      if (session.hasError) {
-        return path == '/erro-sessao' ? null : '/erro-sessao';
-      }
-      if (session.value == null) {
-        return path == '/login' ? null : '/login';
-      }
-
-      final acesso = ref.read(perfilAcessoProvider);
-      if (acesso.isLoading) {
-        return path == '/carregando' ? null : '/carregando';
-      }
-      if (acesso.hasError) {
-        return path == '/erro-sessao' ? null : '/erro-sessao';
-      }
-
-      final alvo = acesso.value == PerfilAcesso.operador
-          ? '/operador'
-          : '/responsavel';
-      if (transitorias.contains(path)) return alvo;
-      if ((path == '/operador' || path == '/responsavel') && path != alvo) {
-        return alvo;
-      }
-      return null;
-    },
-    routes: [
-      GoRoute(path: '/', builder: (context, state) => const _LoadingPage()),
-      GoRoute(
-        path: '/carregando',
-        builder: (context, state) => const _LoadingPage(),
-      ),
-      GoRoute(
-        path: '/erro-sessao',
-        builder: (context, state) => const _SessionErrorPage(),
-      ),
-      GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
-      GoRoute(
-        path: '/responsavel',
-        builder: (context, state) => const _ResponsavelRoute(),
-      ),
-      GoRoute(
-        path: '/operador',
-        builder: (context, state) => const _OperadorRoute(),
-      ),
-    ],
-  );
-  ref.onDispose(() {
-    router.dispose();
-    refresh.dispose();
+/// Item da barra inferior. Pode ser uma aba (navegação) ou uma ação (ex.: Finalizar Venda).
+class AppNavItem {
+  const AppNavItem({
+    required this.icone,
+    required this.iconeAtivo,
+    required this.rotulo,
+    required this.onTap,
+    this.selecionado = false,
+    this.acao = false,
   });
-  return router;
+
+  final IconData icone;
+  final IconData iconeAtivo;
+  final String rotulo;
+  final VoidCallback onTap;
+  final bool selecionado;
+  final bool acao;
 }
 
-class _ResponsavelRoute extends ConsumerWidget {
-  const _ResponsavelRoute();
+/// Barra inferior reutilizável. Os itens são definidos pela tela ativa,
+/// então a barra muda conforme o contexto (área do responsável, PDV, histórico).
+class AppBottomNav extends StatelessWidget {
+  const AppBottomNav({super.key, required this.itens});
+
+  final List<AppNavItem> itens;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(authUserIdProvider);
-    if (session.isLoading || session.hasError || session.value == null) {
-      return const _LoadingPage();
-    }
-    return const ResponsavelShell();
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppPalette.surface,
+        border: Border(top: BorderSide(color: AppPalette.outline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(
+            children: [
+              for (final item in itens)
+                Expanded(child: _ItemNav(item: item)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
-class _OperadorRoute extends ConsumerWidget {
-  const _OperadorRoute();
+class _ItemNav extends StatelessWidget {
+  const _ItemNav({required this.item});
+
+  final AppNavItem item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final acesso = ref.watch(perfilAcessoProvider);
-    if (acesso.isLoading || acesso.hasError) return const _LoadingPage();
-    return const OperadorShell();
-  }
-}
+  Widget build(BuildContext context) {
+    final destaque = item.selecionado || item.acao;
+    final cor = destaque ? AppPalette.primary : AppPalette.onSurfaceVariant;
+    final estilo = Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: cor,
+          fontWeight: item.selecionado || item.acao
+              ? FontWeight.w700
+              : FontWeight.w600,
+        );
 
-class _LoadingPage extends StatelessWidget {
-  const _LoadingPage();
-
-  @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
-}
-
-class _SessionErrorPage extends ConsumerWidget {
-  const _SessionErrorPage();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      body: Center(
+    return InkWell(
+      borderRadius: AppRadius.containerBorder,
+      onTap: item.onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Não foi possível verificar a sessão.'),
-            TextButton(
-              onPressed: () {
-                ref.invalidate(authUserIdProvider);
-                ref.invalidate(perfilAcessoProvider);
-              },
-              child: const Text('Tentar novamente'),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              decoration: BoxDecoration(
+                color: item.selecionado
+                    ? AppPalette.primaryContainer
+                    : Colors.transparent,
+                borderRadius: AppRadius.pillBorder,
+              ),
+              child: Icon(
+                item.selecionado ? item.iconeAtivo : item.icone,
+                size: 22,
+                color: cor,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              item.rotulo,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: estilo,
             ),
           ],
         ),
