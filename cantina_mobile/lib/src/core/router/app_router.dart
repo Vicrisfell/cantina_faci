@@ -1,101 +1,113 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../theme/app_tokens.dart';
+import '../../features/auth/data/papel_usuario_provider.dart';
+import '../../features/auth/data/supabase_auth_repository.dart';
+import '../../features/auth/domain/papel_usuario.dart';
+import '../../features/auth/presentation/login_page.dart';
+import '../../features/inicio/presentation/hub_inicio_page.dart';
+import '../../features/operador/presentation/operador_shell.dart';
+import '../../features/responsavel/presentation/responsavel_shell.dart';
 
-/// Item da barra inferior. Pode ser uma aba (navegação) ou uma ação (ex.: Finalizar Venda).
-class AppNavItem {
-  const AppNavItem({
-    required this.icone,
-    required this.iconeAtivo,
-    required this.rotulo,
-    required this.onTap,
-    this.selecionado = false,
-    this.acao = false,
+part 'app_router.g.dart';
+
+@Riverpod(keepAlive: true)
+GoRouter appRouter(Ref ref) {
+  final refresh = ValueNotifier(0);
+  ref.listen(authUserIdProvider, (previous, next) => refresh.value++);
+  ref.listen(papelUsuarioProvider, (previous, next) => refresh.value++);
+
+  final router = GoRouter(
+    initialLocation: '/',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      const transitorias = ['/', '/login', '/carregando', '/erro-sessao'];
+
+      final session = ref.read(authUserIdProvider);
+      if (session.isLoading) {
+        return path == '/carregando' ? null : '/carregando';
+      }
+      if (session.hasError) {
+        return path == '/erro-sessao' ? null : '/erro-sessao';
+      }
+      if (session.value == null) {
+        return path == '/login' ? null : '/login';
+      }
+
+      final papelAsync = ref.read(papelUsuarioProvider);
+      if (papelAsync.isLoading) {
+        return path == '/carregando' ? null : '/carregando';
+      }
+      if (papelAsync.hasError) {
+        return path == '/erro-sessao' ? null : '/erro-sessao';
+      }
+      final papel = papelAsync.value ?? PapelUsuario.cliente;
+
+      if (transitorias.contains(path)) return '/inicio';
+      if (path == '/responsavel' && !papel.areaResponsavel) return '/inicio';
+      if (path == '/operador' && !papel.areaOperador) return '/inicio';
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const _LoadingPage()),
+      GoRoute(
+        path: '/carregando',
+        builder: (context, state) => const _LoadingPage(),
+      ),
+      GoRoute(
+        path: '/erro-sessao',
+        builder: (context, state) => const _SessionErrorPage(),
+      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+      GoRoute(
+        path: '/inicio',
+        builder: (context, state) => const HubInicioPage(),
+      ),
+      GoRoute(
+        path: '/responsavel',
+        builder: (context, state) => const ResponsavelShell(),
+      ),
+      GoRoute(
+        path: '/operador',
+        builder: (context, state) => const OperadorShell(),
+      ),
+    ],
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
   });
-
-  final IconData icone;
-  final IconData iconeAtivo;
-  final String rotulo;
-  final VoidCallback onTap;
-  final bool selecionado;
-  final bool acao;
+  return router;
 }
 
-/// Barra inferior reutilizável. Os itens são definidos pela tela ativa,
-/// então a barra muda conforme o contexto (área do responsável, PDV, histórico).
-class AppBottomNav extends StatelessWidget {
-  const AppBottomNav({super.key, required this.itens});
-
-  final List<AppNavItem> itens;
+class _LoadingPage extends StatelessWidget {
+  const _LoadingPage();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppPalette.surface,
-        border: Border(top: BorderSide(color: AppPalette.outline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Row(
-            children: [
-              for (final item in itens)
-                Expanded(child: _ItemNav(item: item)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
 }
 
-class _ItemNav extends StatelessWidget {
-  const _ItemNav({required this.item});
-
-  final AppNavItem item;
+class _SessionErrorPage extends ConsumerWidget {
+  const _SessionErrorPage();
 
   @override
-  Widget build(BuildContext context) {
-    final destaque = item.selecionado || item.acao;
-    final cor = destaque ? AppPalette.primary : AppPalette.onSurfaceVariant;
-    final estilo = Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: cor,
-          fontWeight: item.selecionado || item.acao
-              ? FontWeight.w700
-              : FontWeight.w600,
-        );
-
-    return InkWell(
-      borderRadius: AppRadius.containerBorder,
-      onTap: item.onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: item.selecionado
-                    ? AppPalette.primaryContainer
-                    : Colors.transparent,
-                borderRadius: AppRadius.pillBorder,
-              ),
-              child: Icon(
-                item.selecionado ? item.iconeAtivo : item.icone,
-                size: 22,
-                color: cor,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              item.rotulo,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: estilo,
+            const Text('Não foi possível verificar a sessão.'),
+            TextButton(
+              onPressed: () {
+                ref.invalidate(authUserIdProvider);
+                ref.invalidate(papelUsuarioProvider);
+              },
+              child: const Text('Tentar novamente'),
             ),
           ],
         ),
