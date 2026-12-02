@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/operador_repository.dart';
 import '../domain/operador_models.dart';
+import 'operador_finalizacao.dart';
 import 'operador_state.dart';
 import 'widgets/operador_widgets.dart';
 
@@ -45,8 +45,10 @@ class VendaPagamentoPage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(aluno?.nome ?? 'Aluno não selecionado',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Text(
+                aluno?.nome ?? 'Aluno não selecionado',
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              ),
               const SizedBox(height: 2),
               Text(
                 '${venda.unidades} itens • $nomes',
@@ -55,14 +57,20 @@ class VendaPagamentoPage extends ConsumerWidget {
                 style: const TextStyle(fontSize: 12, color: CantinaColors.cinza),
               ),
               const Divider(height: 20),
-              linhaResumo('Total a pagar', formatReais(total),
-                  destaque: true, cor: CantinaColors.vinho),
+              linhaResumo(
+                'Total a pagar',
+                formatReais(total),
+                destaque: true,
+                cor: CantinaColors.vinho,
+              ),
             ],
           ),
         ),
         const SizedBox(height: 20),
-        const Text('Forma de pagamento',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+        const Text(
+          'Forma de pagamento',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        ),
         const SizedBox(height: 12),
         const _CardCreditoCarteira(),
         const SizedBox(height: 12),
@@ -118,76 +126,10 @@ class VendaPagamentoPage extends ConsumerWidget {
           label: venda.enviando
               ? 'Registrando venda...'
               : 'Finalizar venda • ${formatReais(total)}',
-          onPressed: podeFinalizar
-              ? () => _finalizar(context, ref, venda, unidadeId)
-              : null,
+          onPressed: podeFinalizar ? () => finalizarVendaPdv(context, ref) : null,
         ),
       ],
     );
-  }
-
-  Future<void> _finalizar(
-    BuildContext context,
-    WidgetRef ref,
-    VendaState venda,
-    String unidadeId,
-  ) async {
-    final aluno = venda.aluno;
-    if (aluno == null) {
-      mostrarSnack(context, 'Selecione um aluno na etapa 1.');
-      return;
-    }
-    for (final item in venda.lista) {
-      if (item.quantidade > item.produto.estoque) {
-        mostrarSnack(
-          context,
-          'Estoque insuficiente de ${item.produto.nome}: disponível '
-          '${formatQuantidadeCurta(item.produto.estoque)}.',
-        );
-        return;
-      }
-    }
-    final notifier = ref.read(vendaProvider.notifier);
-    notifier.setEnviando(true);
-    try {
-      final idVenda = await ref.read(operadorRepositoryProvider).registrarVenda(
-            unidadeId: unidadeId,
-            idAluno: aluno.idAluno,
-            itens: venda.lista,
-          );
-      notifier.limpar();
-      ref.invalidate(catalogoProvider);
-      ref.invalidate(historicoVendasProvider);
-      if (!context.mounted) return;
-      ref.read(operadorTabProvider.notifier).irPara(0);
-      final curto = idVenda.length > 8 ? idVenda.substring(0, 8) : idVenda;
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.check_circle, color: CantinaColors.vinho, size: 40),
-          title: const Text('Venda registrada'),
-          content: Text(
-            'Venda nº $curto concluída. O saldo da carteira e o estoque já foram atualizados.',
-          ),
-          actions: [
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: CantinaColors.vinho),
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Nova venda'),
-            ),
-          ],
-        ),
-      );
-    } catch (erro, pilha) {
-      debugPrint('Falha ao registrar venda: $erro\n$pilha');
-      notifier.setEnviando(false);
-      if (context.mounted) {
-        mostrarSnack(
-          context,
-          'Venda não concluída. ${detalheErroOperador(erro)}',
-        );
-      }
-    }
   }
 }
 

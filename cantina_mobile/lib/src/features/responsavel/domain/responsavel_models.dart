@@ -99,7 +99,7 @@ class Movimento {
   final DateTime criadoEm;
   final Venda? venda;
 
-  bool get isCompra => tipo == 'debito';
+  bool get isCompra => tipo == 'purchase';
 }
 
 class ResponsavelData {

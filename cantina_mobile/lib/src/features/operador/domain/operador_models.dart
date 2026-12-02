@@ -90,10 +90,10 @@ class VendaResumo {
   final String? alunoNome;
   final List<ItemVendaHistorico> itens;
 
-  bool get concluida => status == 'completed';
+  bool get concluida => status == 'paid';
 
   String get statusRotulo => switch (status) {
-        'completed' => 'Concluída',
+        'paid' => 'Paga',
         'cancelled' => 'Cancelada',
         _ => 'Pendente',
       };

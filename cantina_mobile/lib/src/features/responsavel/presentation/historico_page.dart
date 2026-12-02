@@ -104,9 +104,9 @@ class _LinhaMovimento extends StatelessWidget {
     final data = formatDataHora(m.criadoEm);
 
     if (!m.isCompra) {
-      final entrada = m.tipo == 'credito' || m.tipo == 'transferencia_entrada';
+      final entrada = m.tipo == 'top_up' || m.tipo == 'transferencia_entrada';
       final titulo = switch (m.tipo) {
-        'credito' => 'Recarga de saldo',
+        'top_up' => 'Recarga de saldo',
         'transferencia_entrada' => 'Transferência recebida',
         _ => 'Transferência enviada',
       };

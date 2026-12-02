@@ -25,7 +25,7 @@ class CardOp extends StatelessWidget {
         color: CantinaColors.branco,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: borda ?? const Color(0xFFE8DCC8),
+          color: borda ?? CantinaColors.bordaSutil,
           width: borda == null ? 1 : 1.5,
         ),
       ),
@@ -147,7 +147,7 @@ class CampoBusca extends StatelessWidget {
   Widget build(BuildContext context) {
     final borda = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFE8DCC8)),
+      borderSide: const BorderSide(color: CantinaColors.bordaSutil),
     );
     return TextField(
       controller: controller,

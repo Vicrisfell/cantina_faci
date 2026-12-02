@@ -260,7 +260,7 @@ class OperadorRepository {
     final params = {
       'p_id_unid': unidadeId,
       'p_id_aluno': idAluno,
-      'p_metodo_pagamento': 'carteira',
+      'p_metodo_pagamento': 'wallet',
       'p_itens': [
         for (final i in itens)
           {

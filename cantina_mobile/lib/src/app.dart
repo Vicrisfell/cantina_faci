@@ -1,28 +1,21 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/router/app_router.dart';
-import 'core/theme/theme.dart';
-import 'core/theme/util.dart';
-import 'features/auth/presentation/auth_localizations.dart';
+import 'core/theme/app_theme.dart';
 
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = MaterialTheme(createTextTheme(context, 'Lato', 'Dosis'));
-    log('Supabase: ${Supabase.instance}');
+    final router = ref.watch(appRouterProvider);
+
     return MaterialApp.router(
       title: 'Cantina Fácil',
-      theme: theme.light(), // identidade visual sempre clara
-      locale: const Locale('pt', 'BR'),
-      supportedLocales: const [Locale('pt', 'BR')],
-      localizationsDelegates: authLocalizationsDelegates,
-      routerConfig: ref.watch(appRouterProvider),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      routerConfig: router,
     );
   }
 }

@@ -1,31 +1,36 @@
 import 'package:flutter/material.dart';
 
-abstract final class CantinaColors {
-  // Fundos (claros)
-  static const creme = Color(0xFFF7F2E7); // fundo das telas (scaffold)
-  static const fundo = creme;
-  static const branco = Color(0xFFFFFFFF);
-  static const cardCreme = Color(0xFFFDFBF7); // cards, inputs e modais
-  static const campoLogin = cardCreme;
-  static const campoCreme = cardCreme;
-  static const bordaSutil = Color(0xFFE6DEC8);
+import 'app_tokens.dart';
 
-  // Textos (alto contraste sobre o creme)
-  static const textoPrincipal = Color(0xFF2C1E18);
-  static const textoSecundario = Color(0xFF4A3525);
+/// Nomes usados pelas telas, mapeados para os tokens do design system.
+/// Mantidos para não quebrar referências; a fonte da verdade é [AppPalette].
+abstract final class CantinaColors {
+  // Fundos e superfícies
+  static const creme = AppPalette.scaffold;
+  static const fundo = AppPalette.scaffold;
+  static const branco = AppPalette.surfaceContainerLowest;
+  static const cardCreme = AppPalette.surface;
+  static const campoLogin = AppPalette.surfaceContainer;
+  static const campoCreme = AppPalette.surfaceContainer;
+  static const bordaSutil = AppPalette.outline;
+
+  // Textos
+  static const textoPrincipal = AppPalette.onSurface;
+  static const textoSecundario = AppPalette.onSurfaceVariant;
   static const ink = textoPrincipal;
   static const cinza = textoSecundario;
 
-  // Marca
-  static const vinho = Color(0xFF66141A);
-  static const vermelhoToldo = Color(0xFFA11C22);
-  static const bege = Color(0xFFEFE2C6); // seleção suave
-  static const trilho = Color(0xFFE6DCCB);
-  static const salmao = Color(0xFFF6D5CF);
-  static const verdeFundo = Color(0xFFDFF3E4);
-  static const verdeTexto = Color(0xFF1E6B3A);
+  // Marca e estados
+  static const vinho = AppPalette.primary;
+  static const bege = AppPalette.primaryContainer;
+  static const trilho = AppPalette.progressTrack;
+  static const salmao = AppPalette.errorContainer;
+  static const erro = AppPalette.error;
+  static const verdeFundo = AppPalette.successContainer;
+  static const verdeTexto = AppPalette.success;
 
-  // Toldo listrado
+  // Toldo listrado (identidade da cantina)
+  static const vermelhoToldo = Color(0xFFA11C22);
   static const toldoTerracota = Color(0xFF8F1D0E);
   static const toldoAmarelo = Color(0xFFF0A517);
   static const toldoMarrom = Color(0xFF590E07);
