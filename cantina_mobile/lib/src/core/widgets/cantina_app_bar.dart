@@ -9,6 +9,7 @@ class CantinaAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.title,
     this.actions,
+    this.leading,
     this.showToolbar = true,
   });
 
@@ -16,6 +17,7 @@ class CantinaAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final Widget? title;
   final List<Widget>? actions;
+  final Widget? leading;
   final bool showToolbar;
 
   @override
@@ -33,6 +35,7 @@ class CantinaAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: CantinaColors.ink,
       iconTheme: const IconThemeData(color: CantinaColors.vinho),
       actionsIconTheme: const IconThemeData(color: CantinaColors.vinho),
+      leading: leading,
       title: title,
       actions: actions,
       bottom: const PreferredSize(

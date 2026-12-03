@@ -5,14 +5,15 @@ import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/operador_repository.dart';
 import 'operador_state.dart';
+import 'pdv/pdv_providers.dart';
 import 'widgets/operador_widgets.dart';
 
-/// Finaliza a venda do PDV. Usada pela barra inferior e pela tela de pagamento.
+/// Finaliza a venda do PDV. Usada pela barra inferior, pela folha de carrinho e pela tela do PDV.
 /// Valida tudo antes de chamar a RPC `registrar_venda`; erros mostram a mensagem exata.
 Future<void> finalizarVendaPdv(BuildContext context, WidgetRef ref) async {
   final venda = ref.read(vendaProvider);
   final unidadeId = ref.read(unidadeAtivaIdProvider);
-  final aluno = venda.aluno;
+  final aluno = ref.read(alunoSelecionadoAtualProvider);
 
   if (venda.enviando) return;
   if (unidadeId == null) {
@@ -20,7 +21,7 @@ Future<void> finalizarVendaPdv(BuildContext context, WidgetRef ref) async {
     return;
   }
   if (aluno == null) {
-    mostrarSnack(context, 'Selecione um aluno na etapa 1.');
+    mostrarSnack(context, 'Selecione um aluno para concluir a venda.');
     return;
   }
   if (venda.itens.isEmpty) {
@@ -42,6 +43,7 @@ Future<void> finalizarVendaPdv(BuildContext context, WidgetRef ref) async {
     }
   }
 
+  final novoSaldo = aluno.saldo - venda.total;
   final notifier = ref.read(vendaProvider.notifier);
   notifier.setEnviando(true);
   try {
@@ -55,20 +57,20 @@ Future<void> finalizarVendaPdv(BuildContext context, WidgetRef ref) async {
     ref.invalidate(historicoVendasProvider);
     if (!context.mounted) return;
 
-    ref.read(operadorTabProvider.notifier).irPara(0);
     final curto = idVenda.length > 8 ? idVenda.substring(0, 8) : idVenda;
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.check_circle, color: CantinaColors.vinho, size: 40),
-        title: const Text('Venda registrada'),
+        title: const Text('Venda concluída'),
         content: Text(
-          'Venda nº $curto paga. O saldo da carteira e o estoque já foram atualizados.',
+          'Venda nº $curto paga.\n'
+          'Novo saldo de ${aluno.nome}: ${formatReais(novoSaldo)}',
         ),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Nova venda'),
+            child: const Text('Nova Venda'),
           ),
         ],
       ),

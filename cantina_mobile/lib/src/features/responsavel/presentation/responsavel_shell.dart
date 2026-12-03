@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/navigation/app_bottom_nav.dart';
 import '../../../core/theme/cantina_colors.dart';
@@ -9,7 +10,7 @@ import 'historico_page.dart';
 import 'home_page.dart';
 import 'responsavel_ui_state.dart';
 
-/// Área do responsável. Abas: Início, Dados e Histórico.
+/// Área do responsável. Abas: Saldo, Dados e Histórico; Início volta ao hub.
 class ResponsavelShell extends ConsumerWidget {
   const ResponsavelShell({super.key});
 
@@ -17,40 +18,62 @@ class ResponsavelShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final index = ref.watch(shellIndexProvider);
     final nav = ref.read(shellIndexProvider.notifier);
-    return Scaffold(
-      backgroundColor: CantinaColors.creme,
-      appBar: const CantinaAppBar(showToolbar: false),
-      body: SafeArea(
-        bottom: false,
-        child: IndexedStack(
-          index: index,
-          children: const [HomePage(), DadosPage(), HistoricoPage()],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/inicio');
+      },
+      child: Scaffold(
+        backgroundColor: CantinaColors.creme,
+        appBar: CantinaAppBar(
+          leading: IconButton(
+            tooltip: 'Voltar ao Início',
+            icon: const Icon(Icons.home_outlined),
+            onPressed: () => context.go('/inicio'),
+          ),
+          title: const Text(
+            'Área do responsável',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
         ),
-      ),
-      bottomNavigationBar: AppBottomNav(
-        itens: [
-          AppNavItem(
-            icone: Icons.home_outlined,
-            iconeAtivo: Icons.home,
-            rotulo: 'Início',
-            selecionado: index == 0,
-            onTap: () => nav.irPara(0),
+        body: SafeArea(
+          bottom: false,
+          child: IndexedStack(
+            index: index,
+            children: const [HomePage(), DadosPage(), HistoricoPage()],
           ),
-          AppNavItem(
-            icone: Icons.schedule,
-            iconeAtivo: Icons.schedule,
-            rotulo: 'Histórico',
-            selecionado: index == 2,
-            onTap: () => nav.irPara(2),
-          ),
-          AppNavItem(
-            icone: Icons.person_outline,
-            iconeAtivo: Icons.person,
-            rotulo: 'Dados',
-            selecionado: index == 1,
-            onTap: () => nav.irPara(1),
-          ),
-        ],
+        ),
+        bottomNavigationBar: AppBottomNav(
+          itens: [
+            AppNavItem(
+              icone: Icons.home_outlined,
+              iconeAtivo: Icons.home,
+              rotulo: 'Início',
+              onTap: () => context.go('/inicio'),
+            ),
+            AppNavItem(
+              icone: Icons.account_balance_wallet_outlined,
+              iconeAtivo: Icons.account_balance_wallet,
+              rotulo: 'Saldo',
+              selecionado: index == 0,
+              onTap: () => nav.irPara(0),
+            ),
+            AppNavItem(
+              icone: Icons.person_outline,
+              iconeAtivo: Icons.person,
+              rotulo: 'Dados',
+              selecionado: index == 1,
+              onTap: () => nav.irPara(1),
+            ),
+            AppNavItem(
+              icone: Icons.schedule,
+              iconeAtivo: Icons.schedule,
+              rotulo: 'Histórico',
+              selecionado: index == 2,
+              onTap: () => nav.irPara(2),
+            ),
+          ],
+        ),
       ),
     );
   }

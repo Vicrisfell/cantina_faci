@@ -11,6 +11,7 @@ class AppNavItem {
     required this.onTap,
     this.selecionado = false,
     this.acao = false,
+    this.habilitado = true,
   });
 
   final IconData icone;
@@ -19,6 +20,9 @@ class AppNavItem {
   final VoidCallback onTap;
   final bool selecionado;
   final bool acao;
+
+  /// Quando falso, o item fica apagado e não responde ao toque.
+  final bool habilitado;
 }
 
 /// Barra inferior reutilizável. Os itens são definidos pela tela ativa,
@@ -62,42 +66,43 @@ class _ItemNav extends StatelessWidget {
     final cor = destaque ? AppPalette.primary : AppPalette.onSurfaceVariant;
     final estilo = Theme.of(context).textTheme.labelSmall?.copyWith(
           color: cor,
-          fontWeight: item.selecionado || item.acao
-              ? FontWeight.w700
-              : FontWeight.w600,
+          fontWeight: destaque ? FontWeight.w700 : FontWeight.w600,
         );
 
-    return InkWell(
-      borderRadius: AppRadius.containerBorder,
-      onTap: item.onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: item.selecionado
-                    ? AppPalette.primaryContainer
-                    : Colors.transparent,
-                borderRadius: AppRadius.pillBorder,
+    return Opacity(
+      opacity: item.habilitado ? 1 : 0.4,
+      child: InkWell(
+        borderRadius: AppRadius.containerBorder,
+        onTap: item.habilitado ? item.onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                decoration: BoxDecoration(
+                  color: item.selecionado
+                      ? AppPalette.primaryContainer
+                      : Colors.transparent,
+                  borderRadius: AppRadius.pillBorder,
+                ),
+                child: Icon(
+                  item.selecionado ? item.iconeAtivo : item.icone,
+                  size: 22,
+                  color: cor,
+                ),
               ),
-              child: Icon(
-                item.selecionado ? item.iconeAtivo : item.icone,
-                size: 22,
-                color: cor,
+              const SizedBox(height: 4),
+              Text(
+                item.rotulo,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: estilo,
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              item.rotulo,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: estilo,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

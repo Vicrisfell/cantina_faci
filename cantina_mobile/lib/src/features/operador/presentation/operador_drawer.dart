@@ -62,7 +62,7 @@ class OperadorDrawer extends ConsumerWidget {
               nav.pop();
             }),
             _item(Icons.receipt_long_outlined, 'Histórico de vendas', () {
-              ref.read(operadorTabProvider.notifier).irPara(3);
+              ref.read(operadorTabProvider.notifier).irPara(1);
               nav.pop();
             }),
             _item(Icons.account_balance_wallet_outlined, 'Recarga de carteira', () {

@@ -92,7 +92,7 @@ class _Conteudo extends ConsumerWidget {
           icone: Icons.receipt_long_outlined,
           titulo: 'Histórico de vendas',
           subtitulo: 'Vendas registradas na unidade',
-          onTap: () => _abrirPdv(context, ref, 3),
+          onTap: () => _abrirPdv(context, ref, 1),
         ),
         _CardAcao(
           icone: Icons.account_balance_wallet_outlined,
@@ -147,13 +147,13 @@ class _Conteudo extends ConsumerWidget {
   /// Seleciona a aba da área do responsável antes de navegar.
   void _abrirResponsavel(BuildContext context, WidgetRef ref, int aba) {
     ref.read(shellIndexProvider.notifier).irPara(aba);
-    context.go('/responsavel');
+    context.push('/responsavel');
   }
 
   /// Seleciona a aba do PDV antes de navegar.
   void _abrirPdv(BuildContext context, WidgetRef ref, int aba) {
     ref.read(operadorTabProvider.notifier).irPara(aba);
-    context.go('/operador');
+    context.push('/operador');
   }
 }
 
