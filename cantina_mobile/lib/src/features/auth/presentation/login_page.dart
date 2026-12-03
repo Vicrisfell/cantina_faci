@@ -120,7 +120,7 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     Center(
                       child: Image.asset(
-                        'assets/images/logo_cantina_facil.png',
+                        'assets/images/logo_simbolo.png',
                         height: 190,
                       ),
                     ),

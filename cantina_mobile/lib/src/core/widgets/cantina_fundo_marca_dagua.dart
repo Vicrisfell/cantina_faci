@@ -24,7 +24,7 @@ class CantinaFundoMarcaDagua extends StatelessWidget {
             child: Opacity(
               opacity: opacidade,
               child: Image.asset(
-                'assets/images/logo_cantina_facil.png',
+                'assets/images/logo_simbolo.png',
                 width: tamanho,
                 fit: BoxFit.contain,
               ),

@@ -44,7 +44,7 @@ class GaleriaPage extends StatelessWidget {
         children: [
           _titulo('Identidade visual'),
           Center(
-            child: Image.asset('assets/images/logo_cantina_facil.png', height: 160),
+            child: Image.asset('assets/images/logo_simbolo.png', height: 160),
           ),
           const SizedBox(height: 12),
           const CantinaAwningHeader(),

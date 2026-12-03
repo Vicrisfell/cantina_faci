@@ -104,6 +104,6 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/images/logo_cantina_facil.png"
+  image_path: "assets/images/logo_simbolo.png"
   adaptive_icon_background: "#F7F2E7"
-  adaptive_icon_foreground: "assets/images/logo_cantina_facil.png"
+  adaptive_icon_foreground: "assets/images/logo_simbolo.png"
