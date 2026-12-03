@@ -219,6 +219,53 @@ class ResponsavelRepository {
     return _numero(resultado);
   }
 
+  /// Atualiza nome e telefone do responsável (RPC `atualizar_dados_responsavel`).
+  Future<void> atualizarDadosResponsavel({
+    required String nome,
+    required String celular,
+  }) async {
+    await _db.rpc(
+      'atualizar_dados_responsavel',
+      params: {'p_nome': nome, 'p_celular': celular},
+    );
+  }
+
+  /// Atualiza o endereço do responsável (RPC `atualizar_endereco_responsavel`).
+  Future<void> atualizarEndereco({
+    required String endereco,
+    required String numEnd,
+    required String bairro,
+    required String cep,
+    required String cidade,
+    required String estado,
+    required String complemento,
+  }) async {
+    await _db.rpc(
+      'atualizar_endereco_responsavel',
+      params: {
+        'p_endereco': endereco,
+        'p_num_end': numEnd,
+        'p_bairro': bairro,
+        'p_cep': cep,
+        'p_cidade': cidade,
+        'p_estado': estado,
+        'p_complemento': complemento,
+      },
+    );
+  }
+
+  /// Atualiza nome e série de um dependente (RPC `atualizar_dependente`).
+  Future<void> atualizarDependente({
+    required String idAluno,
+    required String nome,
+    required String serie,
+  }) async {
+    await _db.rpc(
+      'atualizar_dependente',
+      params: {'p_id_aluno': idAluno, 'p_nome': nome, 'p_serie': serie},
+    );
+  }
+
   static String? _texto(dynamic valor) {
     final s = valor?.toString().trim();
     return (s == null || s.isEmpty) ? null : s;

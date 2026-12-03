@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/widgets/cantina_app_bar.dart';
+import '../../../core/widgets/cantina_fundo_marca_dagua.dart';
 import '../../auth/data/papel_usuario_provider.dart';
 import '../../auth/data/supabase_auth_repository.dart';
 import '../../auth/domain/papel_usuario.dart';
@@ -35,12 +36,14 @@ class HubInicioPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: papelAsync.when(
+      body: CantinaFundoMarcaDagua(
+        child: papelAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const Center(
           child: Text('Não foi possível carregar seu perfil.'),
         ),
         data: (papel) => _Conteudo(papel: papel, nome: nome),
+        ),
       ),
     );
   }

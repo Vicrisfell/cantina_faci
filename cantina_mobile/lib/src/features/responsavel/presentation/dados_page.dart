@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../data/responsavel_repository.dart';
 import '../domain/responsavel_models.dart';
+import 'editar/editar_dados_responsavel_page.dart';
+import 'editar/editar_dependente_page.dart';
+import 'editar/editar_endereco_page.dart';
 import 'responsavel_ui_state.dart';
 import 'widgets/responsavel_widgets.dart';
 
@@ -41,36 +45,35 @@ class _DadosConteudo extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        const CantinaHeader(),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => ref.read(shellIndexProvider.notifier).irPara(0),
-            icon: const Icon(Icons.arrow_back, size: 18),
-            label: const Text('Início'),
-            style: TextButton.styleFrom(foregroundColor: CantinaColors.vinho),
-          ),
-        ),
         const ResponsavelCabecalhoTitulo(
           titulo: 'Dados cadastrais',
-          subtitulo: 'Seus dados e os de seus filhos cadastrados.',
+          subtitulo: 'Seus dados e os de seus dependentes.',
         ),
         const SizedBox(height: 16),
-        _Secao(
+        _CardSecao(
           icone: Icons.person_outline,
           titulo: 'Dados do responsável',
+          acaoRotulo: 'Editar dados',
+          onAcao: () => _abrir(
+            context,
+            EditarDadosResponsavelPage(perfil: p),
+          ),
           campos: [
             _Campo('Responsável', p.nome),
             _Campo('CPF', formatCpf(p.cpf)),
-            _Campo('Telefone principal (WhatsApp)', formatTelefone(p.celular)),
-            _Campo('Contato alternativo', textoOuPadrao(p.nomeAlternativo)),
-            _Campo('Telefone alternativo', formatTelefone(p.celularAlternativo)),
+            _Campo('E-mail de acesso', textoOuPadrao(p.email)),
+            _Campo('Telefone (WhatsApp)', formatTelefone(p.celular)),
           ],
         ),
         const SizedBox(height: 16),
-        _Secao(
+        _CardSecao(
           icone: Icons.location_on_outlined,
           titulo: 'Endereço',
+          acaoRotulo: 'Editar endereço',
+          onAcao: () => _abrir(
+            context,
+            EditarEnderecoPage(perfil: p),
+          ),
           campos: [
             _Campo(
               'Logradouro',
@@ -134,6 +137,17 @@ class _DadosConteudo extends ConsumerWidget {
                     const SizedBox(height: 12),
                     _Campo('Instituição', f.instituicao),
                     _Campo('Ano / Turma', f.serie),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => _abrir(
+                          context,
+                          EditarDependentePage(filho: f),
+                        ),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Editar dependente'),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -144,16 +158,9 @@ class _DadosConteudo extends ConsumerWidget {
             width: double.infinity,
             height: 50,
             child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: CantinaColors.vinho,
-                side: const BorderSide(color: CantinaColors.vinho),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
               onPressed: () => mostrarRecarga(context, filhoRecarga),
-              icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: const Text('Solicitar recarga'),
+              icon: const Icon(Icons.add_card, size: 18),
+              label: const Text('Adicionar Crédito'),
             ),
           ),
         ],
@@ -164,24 +171,31 @@ class _DadosConteudo extends ConsumerWidget {
               context,
               'Olá! Preciso de ajuda com meus dados na Cantina Fácil.',
             ),
-            style: TextButton.styleFrom(foregroundColor: CantinaColors.vinho),
             child: const Text('Precisa de ajuda? Fale com o admin'),
           ),
         ),
       ],
     );
   }
+
+  void _abrir(BuildContext context, Widget tela) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => tela));
+  }
 }
 
-class _Secao extends StatelessWidget {
-  const _Secao({
+class _CardSecao extends StatelessWidget {
+  const _CardSecao({
     required this.icone,
     required this.titulo,
+    required this.acaoRotulo,
+    required this.onAcao,
     required this.campos,
   });
 
   final IconData icone;
   final String titulo;
+  final String acaoRotulo;
+  final VoidCallback onAcao;
   final List<Widget> campos;
 
   @override
@@ -192,34 +206,26 @@ class _Secao extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icone, color: CantinaColors.vinho, size: 20),
+              Icon(icone, color: AppPalette.primary, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   titulo,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Editar',
-                icon: const Icon(Icons.edit_outlined, color: CantinaColors.vinho),
-                onPressed: () => ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Para alterar seus dados, fale com a cantina.',
-                      ),
-                    ),
-                  ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           ...campos,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: onAcao,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: Text(acaoRotulo),
+            ),
+          ),
         ],
       ),
     );

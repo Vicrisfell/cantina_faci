@@ -6,6 +6,7 @@ import '../../../core/navigation/app_bottom_nav.dart';
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/cantina_app_bar.dart';
+import '../../../core/widgets/cantina_fundo_marca_dagua.dart';
 import '../../../core/widgets/cantina_logo.dart';
 import 'historico_vendas_page.dart';
 import 'operador_drawer.dart';
@@ -111,14 +112,16 @@ class OperadorShell extends ConsumerWidget {
           ],
         ),
         endDrawer: const OperadorDrawer(),
-        body: SafeArea(
-          bottom: false,
-          child: IndexedStack(
-            index: tab,
-            children: const [
-              PdvUnificadoPage(),
-              HistoricoVendasPage(),
-            ],
+        body: CantinaFundoMarcaDagua(
+          child: SafeArea(
+            bottom: false,
+            child: IndexedStack(
+              index: tab,
+              children: const [
+                PdvUnificadoPage(),
+                HistoricoVendasPage(),
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: AppBottomNav(itens: itens),

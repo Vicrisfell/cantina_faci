@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/navigation/app_bottom_nav.dart';
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/widgets/cantina_app_bar.dart';
+import '../../../core/widgets/cantina_fundo_marca_dagua.dart';
 import 'dados_page.dart';
 import 'historico_page.dart';
 import 'home_page.dart';
@@ -36,11 +37,13 @@ class ResponsavelShell extends ConsumerWidget {
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
         ),
-        body: SafeArea(
-          bottom: false,
-          child: IndexedStack(
-            index: index,
-            children: const [HomePage(), DadosPage(), HistoricoPage()],
+        body: CantinaFundoMarcaDagua(
+          child: SafeArea(
+            bottom: false,
+            child: IndexedStack(
+              index: index,
+              children: const [HomePage(), DadosPage(), HistoricoPage()],
+            ),
           ),
         ),
         bottomNavigationBar: AppBottomNav(
