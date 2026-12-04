@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/operador_repository.dart';
+import '../domain/operador_models.dart';
 import 'operador_state.dart';
 import 'pdv/pdv_providers.dart';
 import 'widgets/operador_widgets.dart';
@@ -44,7 +46,12 @@ Future<void> finalizarVendaPdv(BuildContext context, WidgetRef ref) async {
     }
   }
 
-  final novoSaldo = aluno.saldo - venda.total;
+  // Valores da venda capturados antes de qualquer recarga de dados.
+  final nomeAluno = aluno.nome;
+  final saldoAnterior = aluno.saldo;
+  final totalVenda = venda.total;
+  const metodo = MetodoPagamento.carteira;
+
   final notifier = ref.read(vendaProvider.notifier);
   notifier.setEnviando(true);
   try {
@@ -53,29 +60,43 @@ Future<void> finalizarVendaPdv(BuildContext context, WidgetRef ref) async {
           idAluno: aluno.idAluno,
           itens: venda.lista,
         );
-    notifier.limpar();
-    ref.invalidate(catalogoProvider);
-    ref.invalidate(historicoVendasProvider);
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      notifier.limpar();
+      return;
+    }
 
-    final curto = idVenda.length > 8 ? idVenda.substring(0, 8) : idVenda;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.check_circle, color: CantinaColors.vinho, size: 40),
-        title: const Text('Venda concluída'),
-        content: Text(
-          'Venda nº $curto paga.\n'
-          'Novo saldo de ${aluno.nome}: ${formatReais(novoSaldo)}',
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Nova Venda'),
-          ),
-        ],
-      ),
+    // Recarrega alunos/saldos, produtos/estoque e histórico da unidade e lê o
+    // saldo real do aluno no banco. Se a leitura falhar, usa o saldo calculado.
+    invalidarDadosOperador(ref);
+    var novoSaldo = saldoAnterior - totalVenda;
+    try {
+      final catalogo = await ref.read(catalogoProvider.future);
+      for (final a in catalogo.alunos) {
+        if (a.idAluno == aluno.idAluno) {
+          novoSaldo = a.saldo;
+          break;
+        }
+      }
+    } catch (erro) {
+      debugPrint('Venda registrada, mas o saldo não foi recarregado: $erro');
+    }
+    if (!context.mounted) {
+      notifier.limpar();
+      return;
+    }
+
+    await _mostrarResumoVenda(
+      context,
+      idVenda: idVenda,
+      nomeAluno: nomeAluno,
+      metodo: metodo,
+      total: totalVenda,
+      saldoAnterior: saldoAnterior,
+      novoSaldo: novoSaldo,
     );
+
+    // "Concluir": limpa carrinho e aluno e volta ao início.
+    notifier.limpar();
     if (context.mounted) GoRouter.of(context).go('/inicio');
   } catch (erro, pilha) {
     debugPrint('Falha ao registrar venda: $erro\n$pilha');
@@ -84,4 +105,82 @@ Future<void> finalizarVendaPdv(BuildContext context, WidgetRef ref) async {
       mostrarSnack(context, 'Venda não concluída. ${detalheErroOperador(erro)}');
     }
   }
+}
+
+/// Confirmação imediata pós-venda. Só fecha pelo botão "Concluir".
+Future<void> _mostrarResumoVenda(
+  BuildContext context, {
+  required String idVenda,
+  required String nomeAluno,
+  required MetodoPagamento metodo,
+  required double total,
+  required double saldoAnterior,
+  required double novoSaldo,
+}) {
+  final curto = idVenda.length > 8 ? idVenda.substring(0, 8) : idVenda;
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) {
+      final tema = Theme.of(ctx).textTheme;
+      Widget linha(String rotulo, String valor, {bool destaque = false}) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  rotulo,
+                  style: tema.bodyMedium?.copyWith(color: CantinaColors.cinza),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Text(
+                  valor,
+                  textAlign: TextAlign.end,
+                  style: (destaque ? tema.titleMedium : tema.bodyMedium)
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return PopScope(
+        canPop: false,
+        child: AlertDialog(
+          icon: const Icon(Icons.check_circle, color: AppPalette.success, size: 48),
+          title: const Text('Venda concluída!', textAlign: TextAlign.center),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                linha('Aluno', nomeAluno),
+                linha('Pagamento', metodo.rotulo),
+                linha('Venda nº', curto),
+                const Divider(height: 24),
+                linha('Total da compra', formatReais(total), destaque: true),
+                linha('Saldo anterior', formatReais(saldoAnterior)),
+                linha(
+                  'Saldo atual',
+                  formatReais(novoSaldo),
+                  destaque: true,
+                ),
+              ],
+            ),
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Concluir'),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

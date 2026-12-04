@@ -309,8 +309,7 @@ class _DetalheVenda extends ConsumerWidget {
     if (confirmar != true) return;
     try {
       await ref.read(operadorRepositoryProvider).estornarVenda(venda.id);
-      ref.invalidate(historicoVendasProvider);
-      ref.invalidate(catalogoProvider);
+      invalidarDadosOperador(ref);
       if (context.mounted) {
         final messenger = ScaffoldMessenger.of(context);
         Navigator.pop(context);

@@ -6,6 +6,7 @@ import '../../../core/navigation/app_bottom_nav.dart';
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/widgets/cantina_app_bar.dart';
 import '../../../core/widgets/cantina_fundo_marca_dagua.dart';
+import '../data/responsavel_realtime.dart';
 import 'dados_page.dart';
 import 'historico_page.dart';
 import 'home_page.dart';
@@ -17,6 +18,8 @@ class ResponsavelShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Saldo e extrato atualizam em tempo real enquanto esta área está aberta.
+    ref.watch(responsavelRealtimeProvider);
     final index = ref.watch(shellIndexProvider);
     final nav = ref.read(shellIndexProvider.notifier);
     return PopScope(

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/realtime/canal_realtime.dart';
 import '../../auth/data/supabase_auth_repository.dart';
 import '../domain/operador_models.dart';
 
@@ -79,6 +80,45 @@ final historicoVendasProvider = FutureProvider<List<VendaResumo>>((ref) async {
   final unidadeId = ref.watch(unidadeAtivaIdProvider);
   if (unidadeId == null) return const [];
   return ref.watch(operadorRepositoryProvider).listarVendas(unidadeId);
+});
+
+/// Recarrega o que muda a cada venda, recarga ou estorno da unidade ativa:
+/// alunos/saldos e produtos/estoque ([catalogoProvider]) e o histórico de vendas.
+void invalidarDadosOperador(WidgetRef ref) {
+  ref.invalidate(catalogoProvider);
+  ref.invalidate(historicoVendasProvider);
+}
+
+/// Mantém um canal do Supabase Realtime aberto para a unidade ativa.
+///
+/// Escuta `carteira`, `venda` (coluna `id_unid`) e `estoque` (coluna
+/// `id_unidade`) e invalida os providers da unidade quando outro terminal,
+/// outra tela ou o responsável (recarga) altera esses dados. Deve ser
+/// observado pela tela do operador enquanto ela estiver aberta.
+final operadorRealtimeProvider = Provider.autoDispose<void>((ref) {
+  final unidadeId = ref.watch(unidadeAtivaIdProvider);
+  if (unidadeId == null) return;
+
+  PostgresChangeFilter por(String coluna) => PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: coluna,
+        value: unidadeId,
+      );
+
+  final canal = CanalRealtime(
+    client: Supabase.instance.client,
+    nome: 'operador-$unidadeId',
+    tabelas: [
+      AssinaturaTabela(tabela: 'carteira', filtro: por('id_unid')),
+      AssinaturaTabela(tabela: 'venda', filtro: por('id_unid')),
+      AssinaturaTabela(tabela: 'estoque', filtro: por('id_unidade')),
+    ],
+    aoMudar: () {
+      ref.invalidate(catalogoProvider);
+      ref.invalidate(historicoVendasProvider);
+    },
+  );
+  ref.onDispose(canal.fechar);
 });
 
 class OperadorRepository {
@@ -245,6 +285,9 @@ class OperadorRepository {
     }).toList();
   }
 
+  /// Valor enviado à RPC `registrar_venda` para [MetodoPagamento.carteira].
+  static const metodoPagamentoCarteira = 'wallet';
+
   /// Registra a venda. O pagamento é sempre 'carteira' (débito no saldo do aluno).
   Future<String> registrarVenda({
     required String unidadeId,
@@ -263,7 +306,7 @@ class OperadorRepository {
     final params = {
       'p_id_unid': unidadeId,
       'p_id_aluno': idAluno,
-      'p_metodo_pagamento': 'wallet',
+      'p_metodo_pagamento': metodoPagamentoCarteira,
       'p_itens': [
         for (final i in itens)
           {

@@ -8,6 +8,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/cantina_app_bar.dart';
 import '../../../core/widgets/cantina_fundo_marca_dagua.dart';
 import '../../../core/widgets/cantina_logo.dart';
+import '../data/operador_repository.dart';
 import 'historico_vendas_page.dart';
 import 'operador_drawer.dart';
 import 'operador_finalizacao.dart';
@@ -23,6 +24,8 @@ class OperadorShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Atualização em tempo real enquanto o operador está nesta área.
+    ref.watch(operadorRealtimeProvider);
     final tab = ref.watch(operadorTabProvider);
     final venda = ref.watch(vendaProvider);
     final podeFinalizar = ref.watch(pdvPodeFinalizarProvider);

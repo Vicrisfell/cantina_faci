@@ -142,7 +142,7 @@ class RecargaPage extends ConsumerWidget {
       final novoSaldo = await ref
           .read(operadorRepositoryProvider)
           .recarregarCarteira(carteiraId: carteiraId, valor: valor);
-      ref.invalidate(catalogoProvider);
+      invalidarDadosOperador(ref);
       if (context.mounted) {
         mostrarSnack(context, 'Recarga concluída. Novo saldo: ${formatReais(novoSaldo)}');
       }
@@ -264,7 +264,7 @@ class EstoquePage extends ConsumerWidget {
             produtoId: produto.id,
             quantidade: nova,
           );
-      ref.invalidate(catalogoProvider);
+      invalidarDadosOperador(ref);
       if (context.mounted) mostrarSnack(context, 'Estoque atualizado.');
     } on PostgrestException catch (erro) {
       if (context.mounted) mostrarSnack(context, mensagemErroOperador(erro));
