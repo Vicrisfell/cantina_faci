@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Baixar codigo
-        uses: actions/checkout@v4
+        uses: actions/checkout@¾4
 
       - name: Validar secrets do Supabase
         env:
