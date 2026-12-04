@@ -386,3 +386,36 @@ class BotaoFinalizarPdv extends StatelessWidget {
     );
   }
 }
+
+/// Selo verde mostrado quando o saldo do aluno cobre o total do carrinho.
+class SeloSaldoOkPdv extends StatelessWidget {
+  const SeloSaldoOkPdv({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context).textTheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.inline),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppPalette.successContainer,
+        borderRadius: AppRadius.controlBorder,
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.verified, color: AppPalette.success),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              'Saldo suficiente para pagar com crédito',
+              style: tema.bodyMedium?.copyWith(
+                color: AppPalette.success,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

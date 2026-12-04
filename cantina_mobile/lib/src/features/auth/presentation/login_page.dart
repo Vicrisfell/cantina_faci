@@ -5,7 +5,6 @@ import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/cpf_utils.dart';
 import '../../../core/widgets/cantina_app_bar.dart';
 import '../../../core/config/app_flags.dart';
-import '../../galeria/presentation/galeria_page.dart';
 
 
 class LoginPage extends StatefulWidget {
@@ -289,12 +288,6 @@ class _SecaoDemo extends StatelessWidget {
             OutlinedButton(
               onPressed: onOperador,
               child: const Text('Operador PDV'),
-            ),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const GaleriaPage()),
-              ),
-              child: const Text('Galeria de telas'),
             ),
           ],
         ),

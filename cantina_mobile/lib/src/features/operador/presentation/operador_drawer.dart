@@ -69,10 +69,6 @@ class OperadorDrawer extends ConsumerWidget {
               nav.pop();
               nav.push(MaterialPageRoute(builder: (_) => const RecargaPage()));
             }),
-            _item(Icons.inventory_2_outlined, 'Consulta / ajuste de estoque', () {
-              nav.pop();
-              nav.push(MaterialPageRoute(builder: (_) => const EstoquePage()));
-            }),
             const Divider(height: 24),
             _item(Icons.logout, 'Sair', () {
               Supabase.instance.client.auth.signOut();

@@ -162,6 +162,8 @@ class _PdvUnificadoPageState extends ConsumerState<PdvUnificadoPage> {
                   mensagem: 'Saldo da carteira insuficiente para concluir esta compra.',
                   erro: true,
                 ),
+              if (aluno != null && venda.itens.isNotEmpty && !saldoInsuficiente)
+                const SeloSaldoOkPdv(),
               BotaoFinalizarPdv(
                 label: 'Finalizar venda · ${formatReais(venda.total)}',
                 enabled: podeFinalizar,

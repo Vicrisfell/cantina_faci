@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/cantina_colors.dart';
 import '../../../core/utils/formatters.dart';
@@ -75,6 +76,7 @@ Future<void> finalizarVendaPdv(BuildContext context, WidgetRef ref) async {
         ],
       ),
     );
+    if (context.mounted) GoRouter.of(context).go('/inicio');
   } catch (erro, pilha) {
     debugPrint('Falha ao registrar venda: $erro\n$pilha');
     notifier.setEnviando(false);

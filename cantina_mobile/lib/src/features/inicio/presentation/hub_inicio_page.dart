@@ -29,6 +29,12 @@ class HubInicioPage extends ConsumerWidget {
       backgroundColor: CantinaColors.creme,
       appBar: CantinaAppBar(
         actions: [
+          if (papelAsync.value?.areaOperador ?? false)
+            IconButton(
+              tooltip: 'Trocar unidade',
+              icon: const Icon(Icons.swap_horiz),
+              onPressed: () => context.push('/selecionar-unidade'),
+            ),
           IconButton(
             tooltip: 'Sair',
             icon: const Icon(Icons.logout),

@@ -48,6 +48,9 @@ class UnidadeSelecionadaNotifier extends Notifier<String?> {
   String? build() => null;
 
   void selecionar(String id) => state = id;
+
+  /// Remove a unidade escolhida (ex.: ao sair da conta).
+  void limpar() => state = null;
 }
 
 final unidadeSelecionadaProvider =

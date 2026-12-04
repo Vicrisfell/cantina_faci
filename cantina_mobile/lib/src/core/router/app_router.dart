@@ -8,7 +8,9 @@ import '../../features/auth/data/supabase_auth_repository.dart';
 import '../../features/auth/domain/papel_usuario.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/inicio/presentation/hub_inicio_page.dart';
+import '../../features/operador/data/operador_repository.dart';
 import '../../features/operador/presentation/operador_shell.dart';
+import '../../features/operador/presentation/selecao_unidade_page.dart';
 import '../../features/responsavel/presentation/responsavel_shell.dart';
 
 part 'app_router.g.dart';
@@ -16,8 +18,15 @@ part 'app_router.g.dart';
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   final refresh = ValueNotifier(0);
-  ref.listen(authUserIdProvider, (previous, next) => refresh.value++);
+  ref.listen(authUserIdProvider, (previous, next) {
+    refresh.value++;
+    // Ao sair da conta, a unidade escolhida é esquecida.
+    if (next.value == null) {
+      ref.read(unidadeSelecionadaProvider.notifier).limpar();
+    }
+  });
   ref.listen(papelUsuarioProvider, (previous, next) => refresh.value++);
+  ref.listen(unidadeSelecionadaProvider, (previous, next) => refresh.value++);
 
   final router = GoRouter(
     initialLocation: '/',
@@ -45,8 +54,19 @@ GoRouter appRouter(Ref ref) {
         return path == '/erro-sessao' ? null : '/erro-sessao';
       }
       final papel = papelAsync.value ?? PapelUsuario.cliente;
+      final unidadeEscolhida = ref.read(unidadeSelecionadaProvider) != null;
 
-      if (transitorias.contains(path)) return '/inicio';
+      // Operador/gestor escolhe a unidade antes de entrar no Hub ou no PDV.
+      final precisaUnidade = papel.areaOperador && !unidadeEscolhida;
+
+      if (path == '/selecionar-unidade') {
+        return papel.areaOperador ? null : '/inicio';
+      }
+      if (transitorias.contains(path)) {
+        return precisaUnidade ? '/selecionar-unidade' : '/inicio';
+      }
+      if (path == '/inicio' && precisaUnidade) return '/selecionar-unidade';
+      if (path == '/operador' && precisaUnidade) return '/selecionar-unidade';
       if (path == '/responsavel' && !papel.areaResponsavel) return '/inicio';
       if (path == '/operador' && !papel.areaOperador) return '/inicio';
       return null;
@@ -62,6 +82,10 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state) => const _SessionErrorPage(),
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+      GoRoute(
+        path: '/selecionar-unidade',
+        builder: (context, state) => const SelecaoUnidadePage(),
+      ),
       GoRoute(
         path: '/inicio',
         builder: (context, state) => const HubInicioPage(),
